@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "generatorVersion": "0.1.0",
+  "entities": {
+    "training.catalog.Products": {
+      "source": "db/schema.cds",
+      "className": "Product",
+      "modelHash": "d91bea5a55cdef82a08bbd1fa6ab662b3a7018acc42a40a86b8da638ff22be5a",
+      "components": ["domain", "repository", "service"],
+      "generatedFiles": [
+        "src/generated/domain/Product.generated.js",
+        "src/generated/metadata/Product.metadata.json",
+        "src/generated/repositories/ProductRepository.generated.js"
+      ],
+      "customFiles": [
+        "src/domain/Product.js",
+        "src/repositories/ProductRepository.js",
+        "src/services/ProductService.js",
+        "test/unit/Product.test.js",
+        "test/unit/ProductService.test.js"
+      ]
+    }
+  }
+}

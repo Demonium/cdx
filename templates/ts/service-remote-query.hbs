@@ -1,0 +1,5 @@
+  /** Lecture déléguée au service SAP {{remote}} : la requête OData ($filter, $top…) y est exécutée. */
+  async query{{classPlural}}(query: unknown): Promise<unknown> {
+    return this.{{classCamel}}Repository.runQuery(query)
+  }
+

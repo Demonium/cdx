@@ -1,0 +1,65 @@
+{
+  "name": "cdx",
+  "version": "0.1.0",
+  "description": "CLI de scaffolding SAP CAP en couches inspirée de NestJS",
+  "main": "src/cli.js",
+  "scripts": {
+    "test": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js",
+    "lint": "prettier --check bin src test templates/*.hbs --ignore-unknown",
+    "format": "prettier --write bin src test",
+    "test:coverage": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --coverage"
+  },
+  "author": "",
+  "license": "UNLICENSED",
+  "type": "commonjs",
+  "dependencies": {
+    "@sap/cds": "^10.2.2",
+    "@sap/cds-dk": "^10.2.1",
+    "acorn": "8.19.0",
+    "chalk": "^4.1.2",
+    "commander": "^12.1.0",
+    "handlebars": "^4.7.10",
+    "inquirer": "^8.2.7",
+    "inquirer-autocomplete-prompt": "2.0.1",
+    "prettier": "^3.10.1",
+    "yaml": "2.9.1"
+  },
+  "devDependencies": {
+    "@cap-js/cds-typer": "0.41.1",
+    "@cap-js/cds-types": "0.20.0",
+    "jest": "^30.5.2",
+    "typescript": "7.0.2"
+  },
+  "bin": {
+    "cdx": "./bin/cdx.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "files": [
+    "bin",
+    "src",
+    "templates",
+    "README.md"
+  ],
+  "jest": {
+    "testEnvironment": "node",
+    "testTimeout": 120000,
+    "collectCoverageFrom": [
+      "src/**/*.js"
+    ],
+    "testPathIgnorePatterns": [
+      "/node_modules/",
+      "/fixtures/",
+      "/examples/"
+    ]
+  },
+  "keywords": [
+    "sap",
+    "cap",
+    "cds",
+    "nestjs",
+    "scaffolding",
+    "cli"
+  ]
+}

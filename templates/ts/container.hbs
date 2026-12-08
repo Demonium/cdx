@@ -1,0 +1,15 @@
+import cds from '@sap/cds'
+import { createGeneratedDependencies } from './generated/container.generated'
+
+/** Racine de composition : point d’extension personnalisable (jamais écrasé par la CLI). */
+export async function createContainer() {
+  const db = await cds.connect.to('db')
+  const generated = await createGeneratedDependencies(db)
+
+  return {
+    db,
+    ...generated
+  }
+}
+
+export type Container = Awaited<ReturnType<typeof createContainer>>

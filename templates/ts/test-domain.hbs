@@ -1,0 +1,30 @@
+import { describe, it } from 'node:test'
+import assert from 'node:assert/strict'
+import {{className}} from '{{imports.testDomain}}'
+// cdx:imports
+
+describe('{{className}}', () => {
+  const data = {{{sample}}}
+
+  it('initialise les propriétés depuis les données CAP', () => {
+    const item = new {{className}}(data)
+
+    assert.equal(item.{{keyName}}, {{{keySample}}})
+  })
+
+  it('ne persiste que les valeurs définies', () => {
+    const values = new {{className}}(data).toPersistence()
+
+    assert.equal(values.{{keyName}}, {{{keySample}}})
+    assert.ok(!Object.values(values).includes(undefined))
+  })
+{{#if hasAvailability}}
+
+  it('est disponible lorsqu’il est actif et en stock', () => {
+    assert.equal(new {{className}}(data).isAvailable(), true)
+    assert.equal(new {{className}}({ ...data, stock: 0 }).isAvailable(), false)
+  })
+{{/if}}
+
+  // cdx:tests
+})

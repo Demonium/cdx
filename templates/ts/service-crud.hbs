@@ -1,0 +1,28 @@
+{{#if isCreate}}
+  async create{{className}}(data: object): Promise<{{className}}> {
+    const {{classCamel}} = new {{className}}(data)
+    {{classCamel}}.validate()
+
+    await this.{{classCamel}}Repository.create({{classCamel}}.toPersistence())
+
+    return {{classCamel}}
+  }
+{{/if}}
+{{#if isUpdate}}
+  async update{{className}}(id: unknown, data: object): Promise<{{className}}> {
+    const current = await this.get{{className}}(id)
+    const {{classCamel}} = new {{className}}({ ...current, ...data })
+    {{classCamel}}.validate()
+    const { {{keyName}}: _key, ...values } = {{classCamel}}.toPersistence()
+
+    await this.{{classCamel}}Repository.update(id, values)
+
+    return {{classCamel}}
+  }
+{{/if}}
+{{#if isDelete}}
+  async delete{{className}}(id: unknown): Promise<void> {
+    await this.get{{className}}(id)
+    await this.{{classCamel}}Repository.delete(id)
+  }
+{{/if}}

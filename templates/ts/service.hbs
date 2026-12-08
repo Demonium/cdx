@@ -1,0 +1,33 @@
+import {{className}} from '{{imports.domain}}'
+import type {{className}}Repository from '{{imports.repository}}'
+import BusinessError from '{{imports.errors}}'
+
+export default class {{className}}Service {
+  private readonly {{classCamel}}Repository: {{className}}Repository
+
+  constructor({{classCamel}}Repository: {{className}}Repository) {
+    if (!{{classCamel}}Repository) {
+      throw new TypeError('{{className}}Service exige un {{className}}Repository')
+    }
+
+    this.{{classCamel}}Repository = {{classCamel}}Repository
+  }
+
+  async get{{className}}(id: unknown): Promise<{{className}}> {
+    const data = await this.{{classCamel}}Repository.findById(id)
+
+    if (!data) {
+      throw new BusinessError(`{{className}} ${String(id)} introuvable`, 404, '{{keyName}}')
+    }
+
+    return new {{className}}(data)
+  }
+
+  async list{{classPlural}}(): Promise<{{className}}[]> {
+    const rows = await this.{{classCamel}}Repository.findAll()
+
+    return rows.map((row) => new {{className}}(row))
+  }
+
+  // cdx:actions
+}

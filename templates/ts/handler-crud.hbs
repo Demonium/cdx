@@ -1,0 +1,28 @@
+{{#if isCreate}}
+    this.on('CREATE', {{entityName}}, async function create{{className}}Handler(request: Request) {
+      try {
+        return await {{classCamel}}Service.create{{className}}(request.data)
+      } catch (error) {
+        return CapErrorAdapter.reject(request, error)
+      }
+    })
+{{/if}}
+{{#if isUpdate}}
+    this.on('UPDATE', {{entityName}}, async function update{{className}}Handler(request: Request) {
+      try {
+        return await {{classCamel}}Service.update{{className}}(CapErrorAdapter.keyOf(request), request.data)
+      } catch (error) {
+        return CapErrorAdapter.reject(request, error)
+      }
+    })
+{{/if}}
+{{#if isDelete}}
+    this.on('DELETE', {{entityName}}, async function delete{{className}}Handler(request: Request) {
+      try {
+        await {{classCamel}}Service.delete{{className}}(CapErrorAdapter.keyOf(request))
+        return 1
+      } catch (error) {
+        return CapErrorAdapter.reject(request, error)
+      }
+    })
+{{/if}}

@@ -1,0 +1,12 @@
+import {{className}}Generated from '{{imports.generatedDomain}}'
+// cdx:imports
+
+export default class {{className}} extends {{className}}Generated {
+{{#if hasAvailability}}
+  isAvailable(): boolean {
+    return Boolean(this.active) && (this.stock ?? 0) > 0
+  }
+
+{{/if}}
+  // cdx:actions
+}

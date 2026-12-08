@@ -1,0 +1,11 @@
+{
+  "name": "fixture-cap",
+  "version": "1.0.0",
+  "dependencies": {
+    "@cap-js/sqlite": "^2",
+    "@sap/cds": "^9"
+  },
+  "devDependencies": {
+    "@cap-js/cds-test": "^1.0.2"
+  }
+}

@@ -1,0 +1,7 @@
+    this.on('READ', {{entityName}}, async function read{{classPlural}}Handler(request) {
+      try {
+        return await {{classCamel}}Service.query{{classPlural}}(request.query)
+      } catch (error) {
+        return CapErrorAdapter.reject(request, error)
+      }
+    })

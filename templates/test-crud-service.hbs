@@ -1,0 +1,24 @@
+  it('crud : passe par le domaine et le repository', async () => {
+    const { repository, service } = build()
+    repository.create = async (data) => repository.rows.set(data.{{keyName}}, { ...data })
+    repository.delete = async (id) => repository.rows.delete(id)
+{{#if isCreate}}
+
+    await service.create{{className}}({ ...row, {{keyName}}: 'new-key' })
+
+    expect(repository.rows.has('new-key')).toBe(true)
+{{/if}}
+{{#if isUpdate}}
+
+    await service.update{{className}}(key, {})
+
+    expect(repository.rows.has(key)).toBe(true)
+{{/if}}
+{{#if isDelete}}
+
+    await service.delete{{className}}(key)
+
+    expect(repository.rows.has(key)).toBe(false)
+    await expect(service.delete{{className}}(key)).rejects.toBeInstanceOf(BusinessError)
+{{/if}}
+  })

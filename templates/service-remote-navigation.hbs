@@ -1,0 +1,11 @@
+  /** {{name}} de ce {{className}} : {{describe}}, lue chez SAP. */
+  async get{{className}}{{nav}}(id) {
+{{#if many}}
+    const rows = await this.{{classCamel}}Repository.find{{nav}}(id)
+    return {{#if targetImported}}rows.map((row) => new {{targetClass}}(row)){{else}}rows{{/if}}
+{{else}}
+    const row = await this.{{classCamel}}Repository.find{{nav}}(id)
+    return {{#if targetImported}}row ? new {{targetClass}}(row) : null{{else}}row{{/if}}
+{{/if}}
+  }
+

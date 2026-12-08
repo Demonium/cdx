@@ -1,0 +1,17 @@
+  async {{action}}(id{{#if paramList}}, {{paramList}}{{/if}}) {
+    const {{classCamel}} = await this.get{{className}}(id)
+{{#if guardActive}}
+
+    if (!{{classCamel}}.active) {
+      throw new BusinessError('{{className}} inactif', 400)
+    }
+{{/if}}
+
+    {{classCamel}}.{{action}}({{paramList}})
+{{#if persistStock}}
+
+    await this.{{classCamel}}Repository.update({{classCamel}}.{{keyName}}, { stock: {{classCamel}}.stock })
+{{/if}}
+
+    return {{classCamel}}
+  }

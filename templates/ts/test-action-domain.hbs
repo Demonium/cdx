@@ -1,0 +1,26 @@
+{{#if decrease}}
+  it('action decreaseStock : décrémente le stock et refuse les quantités invalides', () => {
+    const item = new {{className}}(data)
+
+    item.decreaseStock(2)
+
+    assert.equal(item.stock, 3)
+    assert.throws(() => item.decreaseStock(0), BusinessError)
+    assert.throws(() => item.decreaseStock(99), { message: 'Stock insuffisant' })
+  })
+{{else if increase}}
+  it('action increaseStock : incrémente le stock et refuse les quantités invalides', () => {
+    const item = new {{className}}(data)
+
+    item.increaseStock(2)
+
+    assert.equal(item.stock, 7)
+    assert.throws(() => item.increaseStock(-1), BusinessError)
+  })
+{{else}}
+  it('action {{action}} : stub non implémenté (501)', () => {
+    const item = new {{className}}(data)
+
+    assert.throws(() => item.{{action}}({{{sampleArgs}}}), BusinessError)
+  })
+{{/if}}

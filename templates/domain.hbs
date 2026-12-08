@@ -1,0 +1,14 @@
+const {{className}}Generated = require('{{imports.generatedDomain}}')
+// cdx:imports
+
+class {{className}} extends {{className}}Generated {
+{{#if hasAvailability}}
+  isAvailable() {
+    return this.active && this.stock > 0
+  }
+
+{{/if}}
+  // cdx:actions
+}
+
+module.exports = {{className}}

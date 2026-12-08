@@ -1,0 +1,34 @@
+const {{className}} = require('{{imports.domain}}')
+const BusinessError = require('{{imports.errors}}')
+
+class {{className}}Service {
+  {{classCamel}}Repository
+
+  constructor({{classCamel}}Repository) {
+    if (!{{classCamel}}Repository) {
+      throw new TypeError('{{className}}Service exige un {{className}}Repository')
+    }
+
+    this.{{classCamel}}Repository = {{classCamel}}Repository
+  }
+
+  async get{{className}}(id) {
+    const data = await this.{{classCamel}}Repository.findById(id)
+
+    if (!data) {
+      throw new BusinessError(`{{className}} ${id} introuvable`, 404, '{{keyName}}')
+    }
+
+    return new {{className}}(data)
+  }
+
+  async list{{classPlural}}() {
+    const rows = await this.{{classCamel}}Repository.findAll()
+
+    return rows.map((row) => new {{className}}(row))
+  }
+
+  // cdx:actions
+}
+
+module.exports = {{className}}Service

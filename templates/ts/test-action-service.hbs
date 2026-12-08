@@ -1,0 +1,23 @@
+{{#if decrease}}
+  it('action decreaseStock : décrémente et persiste le stock', async () => {
+    const { repository, service } = build()
+
+    await service.decreaseStock(key, 2)
+
+    assert.equal(repository.rows.get(key)?.stock, 3)
+  })
+{{else if increase}}
+  it('action increaseStock : incrémente et persiste le stock', async () => {
+    const { repository, service } = build()
+
+    await service.increaseStock(key, 2)
+
+    assert.equal(repository.rows.get(key)?.stock, 7)
+  })
+{{else}}
+  it('action {{action}} : délègue au domaine (stub 501)', async () => {
+    const { service } = build()
+
+    await assert.rejects(service.{{action}}(key{{#if sampleArgs}}, {{{sampleArgs}}}{{/if}}), BusinessError)
+  })
+{{/if}}

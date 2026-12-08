@@ -1,0 +1,14 @@
+export default class BusinessError extends Error {
+  readonly statusCode: number
+  readonly target: string | undefined
+
+  constructor(message: string, statusCode = 400, target?: string) {
+    super(message)
+
+    this.name = 'BusinessError'
+    this.statusCode = statusCode
+    this.target = target
+
+    Error.captureStackTrace?.(this, BusinessError)
+  }
+}

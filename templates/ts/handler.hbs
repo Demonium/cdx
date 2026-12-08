@@ -1,0 +1,16 @@
+import cds from '@sap/cds'
+import type { Request } from '@sap/cds'
+import { createContainer } from '{{containerPath}}'
+import type { Container } from '{{containerPath}}'
+// cdx:imports
+
+export default class {{serviceName}} extends cds.ApplicationService {
+  declare container: Container
+
+  async init() {
+    this.container = await createContainer()
+    // cdx:services
+    // cdx:handlers
+    return super.init()
+  }
+}

@@ -1,0 +1,61 @@
+const {{className}}Service = require('{{imports.testService}}')
+const BusinessError = require('{{imports.testErrors}}')
+
+class Fake{{className}}Repository {
+  constructor(rows = []) {
+    this.rows = new Map(rows.map((row) => [row.{{keyName}}, { ...row }]))
+  }
+
+  async findById(id) {
+    return this.rows.get(id)
+  }
+
+  async findAll() {
+    return [...this.rows.values()]
+  }
+
+  async update(id, data) {
+    Object.assign(this.rows.get(id), data)
+  }
+}
+
+describe('{{className}}Service', () => {
+  const row = {{{sample}}}
+  const key = {{{keySample}}}
+
+  function build() {
+    const repository = new Fake{{className}}Repository([row])
+    return { repository, service: new {{className}}Service(repository) }
+  }
+
+  it('exige un repository', () => {
+    expect(() => new {{className}}Service()).toThrow(TypeError)
+  })
+
+  it('retourne l’objet métier correspondant à la clé', async () => {
+    const { service } = build()
+
+    const item = await service.get{{className}}(key)
+
+    expect(item.{{keyName}}).toBe(key)
+  })
+
+  it('rejette avec une erreur métier 404 si l’objet est introuvable', async () => {
+    const { service } = build()
+
+    await expect(service.get{{className}}('absent')).rejects.toMatchObject({
+      statusCode: 404
+    })
+    await expect(service.get{{className}}('absent')).rejects.toBeInstanceOf(BusinessError)
+  })
+
+  it('liste les objets métier', async () => {
+    const { service } = build()
+
+    const items = await service.list{{classPlural}}()
+
+    expect(items).toHaveLength(1)
+  })
+
+  // cdx:tests
+})

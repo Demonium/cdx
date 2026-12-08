@@ -1,0 +1,28 @@
+const {{className}} = require('{{imports.testDomain}}')
+// cdx:imports
+
+describe('{{className}}', () => {
+  const data = {{{sample}}}
+
+  it('initialise les propriétés depuis les données CAP', () => {
+    const item = new {{className}}(data)
+
+    expect(item.{{keyName}}).toBe({{{keySample}}})
+  })
+
+  it('ne persiste que les valeurs définies', () => {
+    const values = new {{className}}(data).toPersistence()
+
+    expect(values.{{keyName}}).toBe({{{keySample}}})
+    expect(Object.values(values)).not.toContain(undefined)
+  })
+{{#if hasAvailability}}
+
+  it('est disponible lorsqu’il est actif et en stock', () => {
+    expect(new {{className}}(data).isAvailable()).toBe(true)
+    expect(new {{className}}({ ...data, stock: 0 }).isAvailable()).toBe(false)
+  })
+{{/if}}
+
+  // cdx:tests
+})

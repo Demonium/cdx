@@ -1,0 +1,81 @@
+import { describe, it } from 'node:test'
+import assert from 'node:assert/strict'
+import {{className}}Service from '{{imports.testService}}'
+import type {{className}}Repository from '{{imports.testRepository}}'
+import BusinessError from '{{imports.testErrors}}'
+
+type Row = Record<string, unknown>
+
+/** Repository en mémoire : le service est testé sans base de données. */
+class Fake{{className}}Repository {
+  rows: Map<unknown, Row>
+
+  constructor(rows: Row[] = []) {
+    this.rows = new Map(rows.map((row): [unknown, Row] => [row.{{keyName}}, { ...row }]))
+  }
+
+  async findById(id: unknown): Promise<Row | undefined> {
+    return this.rows.get(id)
+  }
+
+  async findAll(): Promise<Row[]> {
+    return [...this.rows.values()]
+  }
+
+  async create(data: Row): Promise<void> {
+    this.rows.set(data.{{keyName}}, { ...data })
+  }
+
+  async update(id: unknown, data: Row): Promise<void> {
+    Object.assign(this.rows.get(id) ?? {}, data)
+  }
+
+  async delete(id: unknown): Promise<void> {
+    this.rows.delete(id)
+  }
+}
+
+describe('{{className}}Service', () => {
+  const row = {{{sample}}}
+  const key = {{{keySample}}}
+
+  function build() {
+    const repository = new Fake{{className}}Repository([row])
+    const service = new {{className}}Service(repository as unknown as {{className}}Repository)
+    return { repository, service }
+  }
+
+  it('exige un repository', () => {
+    const missing = undefined as unknown as {{className}}Repository
+
+    assert.throws(() => new {{className}}Service(missing), TypeError)
+  })
+
+  it('retourne l’objet métier correspondant à la clé', async () => {
+    const { service } = build()
+
+    const item = await service.get{{className}}(key)
+
+    assert.equal(item.{{keyName}}, key)
+  })
+
+  it('rejette avec une erreur métier 404 si l’objet est introuvable', async () => {
+    const { service } = build()
+
+    await assert.rejects(service.get{{className}}('absent'), (error: unknown) => {
+      assert.ok(error instanceof BusinessError)
+      assert.equal(error.statusCode, 404)
+      return true
+    })
+  })
+
+  it('liste les objets métier', async () => {
+    const { service } = build()
+
+    const items = await service.list{{classPlural}}()
+
+    assert.equal(items.length, 1)
+  })
+
+  // cdx:tests
+})

@@ -1,0 +1,29 @@
+{{#if decrease}}
+  decreaseStock(quantity) {
+    const value = Number(quantity)
+
+    if (!Number.isInteger(value) || value <= 0) {
+      throw new BusinessError('La quantité doit être un entier positif', 400, 'quantity')
+    }
+
+    if (value > this.stock) {
+      throw new BusinessError('Stock insuffisant', 409, 'quantity')
+    }
+
+    this.stock -= value
+  }
+{{else if increase}}
+  increaseStock(quantity) {
+    const value = Number(quantity)
+
+    if (!Number.isInteger(value) || value <= 0) {
+      throw new BusinessError('La quantité doit être un entier positif', 400, 'quantity')
+    }
+
+    this.stock += value
+  }
+{{else}}
+  {{action}}({{#each paramNames}}_{{this}}{{#unless @last}}, {{/unless}}{{/each}}) {
+    throw new BusinessError('Action {{action}} non implémentée pour {{className}}', 501)
+  }
+{{/if}}
