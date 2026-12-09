@@ -64,6 +64,7 @@ describe('questionnaire interactif de generate entity', () => {
     write(root, 'db/orders.cds', ORDERS)
     write(root, 'db/index.cds', "using from './schema';\nusing from './orders';\n")
     const answers = [
+      'manual',
       'training.orders',
       'db/orders.cds',
       'Tags',
@@ -80,7 +81,8 @@ describe('questionnaire interactif de generate entity', () => {
     const { ctx, prompter } = context(answers)
     const result = await runEntity(ctx, 'tag')
     expect(result).toEqual({ fqn: 'training.orders.Tags', file: 'db/orders.cds' })
-    expect(prompter.asked[0]).toContain('namespace')
+    expect(prompter.asked[0]).toContain('Base de la nouvelle entité')
+    expect(prompter.asked[1]).toContain('namespace')
     expect(read(root, 'db/orders.cds')).toContain(
       'entity Tags : cuid {\n  label : String(40) not null;'
     )
@@ -89,6 +91,7 @@ describe('questionnaire interactif de generate entity', () => {
   it('n’invente jamais de namespace : propose d’en ajouter un', async () => {
     write(root, 'db/schema.cds', 'entity Legacy { key id : Integer; }\n')
     const answers = [
+      'manual',
       'add',
       'db/schema.cds',
       'training.legacy',
@@ -111,13 +114,13 @@ describe('questionnaire interactif de generate entity', () => {
 
   it('permet d’annuler quand aucun namespace n’existe', async () => {
     write(root, 'db/schema.cds', 'entity Legacy { key id : Integer; }\n')
-    const { ctx } = context(['cancel'])
+    const { ctx } = context(['manual', 'cancel'])
     await expect(runEntity(ctx, 'thing')).rejects.toThrow('annulée')
   })
 
   it('refuse un fichier ambigu sauf création d’un fichier dédié', async () => {
     write(root, 'db/schema.cds', 'namespace a;\ncontext C { entity X {} }\n')
-    const refused = context([false], { schema: 'db/schema.cds' })
+    const refused = context(['manual', false], { schema: 'db/schema.cds' })
     await expect(runEntity(refused.ctx, 'thing')).rejects.toThrow('ambigu')
   })
 
@@ -125,8 +128,8 @@ describe('questionnaire interactif de generate entity', () => {
     write(root, 'db/other.cds', 'namespace a;\ncontext C { entity X {} }\n')
     const answers = ['Things', true, false, 'name', 'String', '10', true, '', false, true]
     const { ctx } = context(
-      // la confirmation du fichier dédié vient avant le nom de l'entité
-      [true, ...answers],
+      // la source (manuel) puis la confirmation du fichier dédié viennent avant le nom de l'entité
+      ['manual', true, ...answers],
       { schema: 'db/other.cds', namespace: 'a' }
     )
     const result = await runEntity(ctx, 'thing')

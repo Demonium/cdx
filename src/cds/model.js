@@ -15,10 +15,10 @@ function loadCds(root) {
 }
 
 /**
- * Modèles importés (cds.requires.<service>.model, ex. srv/external/ZSALES_SRV) présents dans le
- * projet : ils ne sont référencés par aucun `using` quand aucun service CAP ne les expose.
+ * Services OData déjà importés (cds.requires.<id>.model, ex. ZSALES_SRV → srv/external/ZSALES_SRV).
+ * Les entrées sans `model` (db, auth, …) sont ignorées.
  */
-function importedModels(root) {
+function importedServices(root) {
   let requires
   try {
     requires = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).cds?.requires
@@ -26,10 +26,18 @@ function importedModels(root) {
     if (error.code === 'ENOENT') return []
     throw new CliError(`package.json illisible : ${error.message}`)
   }
-  return Object.values(requires ?? {})
-    .map((entry) => entry?.model)
-    .filter((model) => typeof model === 'string')
-    .map((model) => resolveInProject(root, model))
+  return Object.entries(requires ?? {})
+    .filter(([, entry]) => typeof entry?.model === 'string')
+    .map(([id, entry]) => ({ id, model: entry.model }))
+}
+
+/**
+ * Modèles importés présents dans le projet : ils ne sont référencés par aucun `using` quand
+ * aucun service CAP ne les expose.
+ */
+function importedModels(root) {
+  return importedServices(root)
+    .map(({ model }) => resolveInProject(root, model))
     .filter((file) => MODEL_EXTENSIONS.some((ext) => fs.existsSync(`${file}${ext}`)))
 }
 
@@ -85,4 +93,12 @@ function findEntity(csn, fqn) {
   return definition
 }
 
-module.exports = { loadModel, listEntities, findEntity, sourceFile, isDatabaseEntity, loadCds }
+module.exports = {
+  loadModel,
+  listEntities,
+  findEntity,
+  importedServices,
+  sourceFile,
+  isDatabaseEntity,
+  loadCds
+}

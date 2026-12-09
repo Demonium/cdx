@@ -118,7 +118,16 @@ describe('cdx generate feature', () => {
   })
 
   it('les tests unitaires générés passent', async () => {
-    const args = ['--experimental-vm-modules', JEST_BIN, '--rootDir', root]
+    // class-transformer (code généré) est résolu depuis cdx, sans npm install du projet de test
+    const modulePaths = path.join(__dirname, '..', '..', 'node_modules')
+    const args = [
+      '--experimental-vm-modules',
+      JEST_BIN,
+      '--rootDir',
+      root,
+      '--modulePaths',
+      modulePaths
+    ]
     const result = spawnSync(process.execPath, args, { encoding: 'utf8' })
     expect(result.stderr).toMatch(/Tests:\s+\d+ passed/)
     expect(result.status).toBe(0)

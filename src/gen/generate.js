@@ -50,6 +50,26 @@ function entityIndexContext(meta, components) {
   }
 }
 
+/** Dépendances d'exécution requises par le code généré (rows ↔ classes). */
+const RUNTIME_DEPENDENCIES = { 'class-transformer': '^0.5.1' }
+
+const sortedByKey = (object) =>
+  Object.fromEntries(Object.entries(object).sort(([a], [b]) => a.localeCompare(b)))
+
+/** Ajoute à package.json les dépendances d'exécution manquantes (idempotent, sans toucher au reste). */
+async function ensureRuntimeDependencies(writer) {
+  const before = await writer.read('package.json')
+  if (before === null) return
+  const pkg = JSON.parse(before)
+  const declared = { ...pkg.dependencies, ...pkg.devDependencies }
+  const missing = Object.entries(RUNTIME_DEPENDENCIES).filter(([name]) => !(name in declared))
+  if (missing.length === 0) return
+  const dependencies = sortedByKey({ ...pkg.dependencies, ...Object.fromEntries(missing) })
+  const after =
+    JSON.stringify({ ...pkg, dependencies }, null, 2) + (before.endsWith('\n') ? '\n' : '')
+  await writer.write('package.json', after, { mode: 'edit' })
+}
+
 /** Écrit les fichiers 100 % générés d'une entité (remplaçables à chaque synchronisation). */
 async function writeGeneratedFiles(writer, meta, layout = LAYERED, components = []) {
   const paths = pathsFor(meta, layout)
@@ -166,6 +186,7 @@ async function generateEntity(
   const infos = actions.map((action) => describeAction(action, meta))
   const known = manifest.entities[meta.fqn]?.components ?? []
   const components = [...new Set([...known, ...expanded])].filter((part) => part !== 'tests')
+  await ensureRuntimeDependencies(writer)
   const generatedFiles = await writeGeneratedFiles(writer, meta, layout, components)
   const customFiles = await writeCustomFiles(writer, meta, expanded, infos, crud, layout)
   // entité distante : ni table ni données d'exemple dans db/data

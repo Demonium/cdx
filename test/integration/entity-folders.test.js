@@ -15,7 +15,10 @@ const {
   FEATURE_ARGS
 } = require('../helpers/project')
 
-const JEST_BIN = path.join(__dirname, '..', '..', 'node_modules', 'jest', 'bin', 'jest.js')
+const CDX_ROOT = path.join(__dirname, '..', '..')
+const JEST_BIN = path.join(CDX_ROOT, 'node_modules', 'jest', 'bin', 'jest.js')
+// dépendances d'exécution du code généré (class-transformer) : résolues depuis cdx, sans npm install
+const GENERATED_MODULES = path.join(CDX_ROOT, 'node_modules')
 const LEGACY_MANIFEST = '{"version":1,"entities":{}}'
 const FOLDERS_MANIFEST = '{"version":1,"layout":"entity-folders","entities":{}}'
 const manifest = (root) => JSON.parse(read(root, '.cdx/manifest.json'))
@@ -40,7 +43,14 @@ function hashAll(root) {
 }
 
 function runJest(root) {
-  const args = ['--experimental-vm-modules', JEST_BIN, '--rootDir', root]
+  const args = [
+    '--experimental-vm-modules',
+    JEST_BIN,
+    '--rootDir',
+    root,
+    '--modulePaths',
+    GENERATED_MODULES
+  ]
   return spawnSync(process.execPath, args, { encoding: 'utf8' })
 }
 

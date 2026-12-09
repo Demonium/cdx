@@ -12,6 +12,13 @@ const { ensureIndexChain } = require('../gen/indexChain')
 const { resolveTarget } = require('./entityTarget')
 const { askFields } = require('./entityFields')
 const { SERVICE_MODE, serviceTarget, insertInService } = require('./serviceEntity')
+const {
+  chooseSource,
+  assertSourceOptions,
+  chooseBaseEntity,
+  presetFromEntity,
+  runFromOData
+} = require('./entitySource')
 
 const COMMON = '@sap/cds/common'
 const KNOWN_ASPECTS = ['cuid', 'managed', 'temporal']
@@ -39,10 +46,11 @@ async function chooseAspects(ctx, defaultAspects = []) {
   return aspects
 }
 
-async function chooseFields(ctx, aspects, entities, defaults) {
+async function chooseFields(ctx, aspects, entities, defaults, preset) {
   const needsKey = !aspects.includes('cuid')
   let fields
   if (ctx.opts.fields) fields = parseFields(ctx.opts.fields)
+  else if (preset) fields = preset.map((field) => ({ ...field }))
   else if (ctx.prompter.interactive) fields = await askFields(ctx.prompter, { entities, needsKey })
   else if (defaults) fields = parseFields(defaults)
   else throw new CliError('--fields est requis en mode non interactif.')
@@ -136,15 +144,24 @@ function printSummary(ctx, target, plan) {
  */
 async function runEntity(ctx, rawName, options = {}) {
   const names = normalize(assertName(rawName, 'nom d’entité'))
+  const source = await chooseSource(ctx)
+  assertSourceOptions(ctx.opts, source)
+  // service OData : l'entité est distante, elle n'a ni fichier db/ ni schéma local à créer
+  if (source === 'odata') return runFromOData(ctx, rawName)
   const csn = await loadModel(ctx.root)
   const entities = listEntities(csn)
+  const base = source === 'db' ? await chooseBaseEntity(ctx, entities) : null
   const target = ctx.opts.withoutSchema
     ? await serviceTarget(ctx, names)
     : await resolveTarget(ctx, names)
   const name = await chooseEntityName(ctx, names, options.entityName)
   const fqn = target.namespace ? `${target.namespace}.${name}` : name
-  const aspects = await chooseAspects(ctx, options.defaultAspects)
-  const fields = await chooseFields(ctx, aspects, entities, options.defaultFields)
+  const preset = base ? presetFromEntity(csn, base, ctx.out) : null
+  const aspects =
+    preset && ctx.opts.aspects === undefined
+      ? preset.aspects
+      : await chooseAspects(ctx, options.defaultAspects)
+  const fields = await chooseFields(ctx, aspects, entities, options.defaultFields, preset?.fields)
   const plan = { name, fqn, aspects, fields }
   assertNew(target, plan, entities)
   const { text, block } = buildContent(target, plan, entities)

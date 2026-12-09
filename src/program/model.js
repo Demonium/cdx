@@ -45,6 +45,14 @@ function registerEntity(generate) {
     .option('--no-codegen', 'ne génère ni classes ni CSV (CDS seulement)')
     .option('--service <name>', 'expose aussi l’entité dans ce service')
     .option('--service-path <path>', 'dossier du service (défaut : srv/<namespace>)')
+    .option(
+      '--from <source>',
+      'base de l’entité : manual (défaut, champs saisis) | db (champs copiés, --based-on) | odata (service importé, --odata-service)'
+    )
+    .option('--based-on <fqn>', 'entité de db/ dont les champs sont copiés (avec --from db)')
+    .option('--odata-service <id>', 'service OData importé cds.requires (avec --from odata)')
+    .option('--entities <list>', 'entités du service OData à exposer (avec --from odata)')
+    .option('--consumer <name>', 'service CAP consommateur (avec --from odata)')
     .action(
       wrap(async (opts, [name]) => {
         const ctx = createContext(opts)
