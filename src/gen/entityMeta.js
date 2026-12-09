@@ -16,6 +16,17 @@ function tsTypeOf(field) {
   return base === 'unknown' ? base : `${base} | null`
 }
 
+/**
+ * En TypeScript, `data.x` est `unknown` : Int64 et Decimal, recopiés tels quels ou passés à
+ * BigInt, doivent d'abord être typés. Number() accepte `unknown`.
+ */
+function typedAccess(field, strategy, access, lang) {
+  const { js, kind } = mapType(field.cdsType)
+  const numeric = kind === 'int64' || kind === 'decimal'
+  if (lang !== 'ts' || !numeric || strategy === 'number') return access
+  return `${access} as ${js.split('|').join(' | ')}`
+}
+
 /** Expression d'initialisation d'un champ dans le constructeur généré. */
 function initExpression(field, strategy, lang = 'js') {
   const access = `data.${field.name}`
@@ -26,7 +37,7 @@ function initExpression(field, strategy, lang = 'js') {
   // En TypeScript, `data.x` est `unknown` : Buffer.from exige une valeur typée.
   const coerced = binary
     ? `Buffer.isBuffer(${access}) ? ${access} : Buffer.from(String(${access}))`
-    : coerceExpression(field.cdsType, access, strategy)
+    : coerceExpression(field.cdsType, typedAccess(field, strategy, access, lang), strategy)
   return `${access} == null ? ${fallback} : ${coerced}`
 }
 
@@ -43,8 +54,8 @@ function describeType(field) {
 
 /** Préfixe des navigations SAP : `to_Booking`, `toItems` (pas `total` ni `tokens`). */
 const NAV_PREFIX = /^(?:to_|to(?=[A-Z]))/
-/** Noms qui heurteraient les méthodes du repository (findById, findAll, findByIdWith). */
-const RESERVED_NAVS = new Set(['ById', 'All', 'ByIdWith'])
+/** Noms qui heurteraient les méthodes du repository (findById, findAll, findByIdWith, findBy). */
+const RESERVED_NAVS = new Set(['ById', 'All', 'ByIdWith', 'By'])
 
 const pascalWords = (text) =>
   text

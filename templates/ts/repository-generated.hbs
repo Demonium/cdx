@@ -39,6 +39,12 @@ export default class {{className}}RepositoryGenerated {
     return this.db.run(SELECT.from(this.entityName))
   }
 
+  /** Lignes égales à tous les critères, limitées pour ne pas rapatrier toute la table. */
+  findBy(criteria: Record<string, unknown>, limit = 100): Promise<{{className}}Row[]> {
+    const query = SELECT.from(this.entityName).where(criteria).limit(limit)
+    return this.db.run(query) as Promise<{{className}}Row[]>
+  }
+
   create(data: Record<string, unknown>): Promise<unknown> {
     return this.db.run(INSERT.into(this.entityName).entries(data))
   }

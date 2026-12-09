@@ -69,6 +69,7 @@ describe('génération TypeScript', () => {
     expect(generated).toContain('export default class ProductGenerated')
     expect(generated).toMatch(/code\?: string \| null/)
     expect(generated).toMatch(/price\?: number \| string \| null/)
+    expect(generated).toMatch(/data.price as number | string/)
     const repository = read(root, 'src/generated/repositories/ProductRepository.generated.ts')
     expect(repository).toContain("import type { Products } from '#cds-models/training/catalog'")
     expect(repository).toContain('UPDATE.entity(this.entityName)')

@@ -26,6 +26,11 @@ class {{className}}RepositoryGenerated {
     return this.db.run(SELECT.from(this.entityName))
   }
 
+  /** Lignes égales à tous les critères, limitées pour ne pas rapatrier toute la table. */
+  findBy(criteria, limit = 100) {
+    return this.db.run(SELECT.from(this.entityName).where(criteria).limit(limit))
+  }
+
   create(data) {
     return this.db.run(INSERT.into(this.entityName).entries(data))
   }

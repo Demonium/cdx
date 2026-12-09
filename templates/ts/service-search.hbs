@@ -1,0 +1,12 @@
+  /** Recherche par égalité sur les critères renseignés (au moins un). */
+  async {{action}}(criteria: Record<string, unknown>): Promise<unknown[]> {
+    const filled = Object.fromEntries(
+      Object.entries(criteria).filter(([, value]) => value !== undefined && value !== null && value !== '')
+    )
+
+    if (Object.keys(filled).length === 0) {
+      throw new BusinessError('{{action}} exige au moins un critère de recherche', 400)
+    }
+
+    return this.{{classCamel}}Repository.findBy(filled)
+  }

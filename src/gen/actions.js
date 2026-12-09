@@ -93,6 +93,15 @@ function addServiceTests(content, infos) {
   return addAll(content, infos, (c, a) => !isTested(c, a), 'tests', 'test-action-service')
 }
 
+/** Recherche : méthode du service applicatif seulement (aucune règle de domaine). */
+function addServiceSearch(content, info) {
+  return addAll(content, [info], (c, name) => !isDefined(c, name), 'actions', 'service-search')
+}
+
+function addSearchTest(content, info) {
+  return addAll(content, [info], (c, name) => !isTested(c, name), 'tests', 'test-search-service')
+}
+
 function withHandlerServices(content, meta, adapterImport) {
   const next = ensureImport(content, adapterImport, 'CapErrorAdapter')
   if (next.includes(`${meta.classCamel}Service } = this.container`)) return next
@@ -182,6 +191,8 @@ module.exports = {
   describeAction,
   addDomainActions,
   addServiceActions,
+  addServiceSearch,
+  addSearchTest,
   addDomainTests,
   addServiceTests,
   addHandlerActions,

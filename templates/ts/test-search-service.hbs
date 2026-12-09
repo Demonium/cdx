@@ -1,0 +1,9 @@
+  it('action {{action}} : transmet les seuls critères renseignés', async () => {
+    const { repository, service } = build()
+    Object.assign(repository, { findBy: async (criteria: unknown) => [criteria] })
+
+    const found = await service.{{action}}({ {{firstParam}}: 'x', ignored: undefined })
+
+    assert.deepEqual(found, [{ {{firstParam}}: 'x' }])
+    await assert.rejects(service.{{action}}({}), BusinessError)
+  })

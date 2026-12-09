@@ -188,6 +188,39 @@ describe('cdx add mcp capability — paramètres issus des colonnes', () => {
   })
 })
 
+describe('cdx add mcp capability — recherche', () => {
+  let root
+  beforeEach(async () => {
+    root = await mcpProject('mcp-cap-search')
+  })
+  afterEach(() => removeProject(root))
+
+  const base = ['add', 'mcp', 'capability', 'findProducts', '--entity', 'Products', '--search']
+
+  it('déclare des critères facultatifs, clé comprise, et retourne une liste', async () => {
+    const { status } = await runCli(root, [...base, '--fields', 'ID,name'])
+    expect(status).toBe(0)
+    const action = (await loadModel(root)).definitions['CatalogService.findProducts']
+    expect(Object.keys(action.params)).toEqual(['ID', 'name'])
+    expect(action.params.name.notNull).toBeUndefined()
+    expect(action.returns.items.type).toBe('CatalogService.Products')
+    expect(read(root, HANDLER)).toMatch(/name: request\.data\.name/)
+    expect(read(root, 'src/services/ProductService.js')).toContain('findBy(filled)')
+    expect(read(root, 'src/generated/repositories/ProductRepository.generated.js')).toContain(
+      'findBy(criteria, limit = 100)'
+    )
+  })
+
+  it.each([
+    ['sans colonne', []],
+    ['avec --params', ['--fields', 'name', '--params', 'x:Integer']]
+  ])('refuse une recherche %s sans rien écrire', async (_label, extra) => {
+    const before = hashTree(root)
+    expect((await runCli(root, [...base, ...extra])).status).not.toBe(0)
+    expect(hashTree(root)).toEqual(before)
+  })
+})
+
 describe('cdx add mcp capability — choix du service MCP', () => {
   let root
   beforeEach(async () => {

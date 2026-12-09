@@ -16,6 +16,7 @@ function registerCapability(mcp) {
     .option('--fields <list>', 'colonnes de l’entité en paramètres, typées comme le schéma')
     .option('--params <list>', 'paramètres libres en plus : nom:Type,… (la clé est ajoutée seule)')
     .option('--description <text>', 'description de l’outil, lue par l’agent IA')
+    .option('--search', 'recherche : les colonnes de --fields sont des critères, résultat en liste')
   returnsOption(capability)
     .option('--per-action-tool', 'un outil MCP par action (cds.mcp.per_action_tool)')
     .option('--no-tests', 'ne génère pas les tests')

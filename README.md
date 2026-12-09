@@ -218,7 +218,9 @@ Préparer un projet : `cdx add typescript` (devDependencies `typescript`, `@cap-
   ```
 - Vérification de types : `npx tsc --noEmit`.
 
-**`tsconfig.json` avec TypeScript 7 (ESM + `NodeNext`)** : deux réglages sont nécessaires pour que `tsc` compile, et `add typescript` les écrit : `"types": ["node"]` (`@types/*` n'est plus chargé automatiquement) et `paths["@sap/cds"]` pointant sur le **fichier** `./node_modules/@cap-js/cds-types/dist/cds-types.d.ts` (un dossier ne se résout pas via `paths` en ESM). Un `tsconfig.json` créé par `cds add typescript` ne les contient pas : ajoutez-les s'il existe déjà (`add typescript` conserve un `tsconfig.json` existant).
+**`tsconfig.json` avec TypeScript 7 (ESM + `NodeNext`)** : `add typescript` écrit `"types": ["node", "@cap-js/cds-types"]` (`@types/*` n'est plus chargé automatiquement, et `cds-types` déclare lui-même le module `@sap/cds`). N'ajoutez pas de `paths["@sap/cds"]` vers le fichier `.d.ts` : il est suivi au démarrage et provoque `ERR_UNSUPPORTED_NODE_MODULES_TYPE_STRIPPING`. Un `tsconfig.json` existant est conservé : corrigez-le à la main.
+
+**Démarrage** : un script `start` égal à `cds-serve` devient `node --import tsx node_modules/@sap/cds/bin/serve.js` ; un script personnalisé est conservé. `tsx` étant une devDependency, ce script est destiné au développement.
 
 **Passer un projet déjà généré en JavaScript à TypeScript.** Il n'y a pas encore de commande de migration automatique : le code personnalisé (`domain`, `repositories`, `services`, handler) est à vous et n'est jamais réécrit. Pour un projet dont ce code n'a pas été modifié :
 
@@ -549,6 +551,12 @@ package.json     dependencies["@cap-js/mcp"]
 Deux règles de CAP fixent la forme de l'annotation. Dès qu'un service porte une annotation de protocole, CAP ne sert **plus que** les protocoles annotés : `@mcp` seul ferait donc disparaître OData, d'où l'ajout de `@odata` quand le service n'avait aucun protocole explicite (un `@rest` existant est conservé tel quel). Par ailleurs, un `@path` absolu (`'/catalog'`) n'est pas préfixé par `/mcp` : l'endpoint MCP prendrait la place de l'endpoint OData, d'où le chemin MCP explicite `@mcp: 'catalog'`. Un service piloté par `@protocol: [...]` est refusé, car `@mcp` y serait ignoré : ajoutez-y `'mcp'` à la main. Les annotations vivent dans `srv/mcp.cds` : les `.cds` des services ne sont jamais modifiés, et retirer une ligne retire l'endpoint. La commande est idempotente (un service déjà `@mcp` est ignoré), elle valide le résultat par compilation CDS et elle annule tout en cas d'échec. Ensuite, lancez `npm install` puis `DEBUG=mcp cds watch` : les logs `[mcp]` listent les endpoints, et en local le plugin configure automatiquement Claude Code et OpenCode (utilisateur mocké `alice`). **Sécurité** : `query` lit toutes les entités du service, donc protégez-le par `@requires` / `@restrict` avant tout déploiement.
 
 ### Ajouter un outil : `add mcp capability`
+
+**Recherche (`--search`)** : les colonnes de `--fields` (clés comprises) deviennent des critères facultatifs, comparés par égalité, et la capacité retourne une liste de 100 lignes au plus. Au moins un critère est exigé à l’appel. C’est le mode proposé d’office en `--interactive` quand l’entité n’a pas une clé unique.
+
+```bash
+cdx add mcp capability findInvoiceUsing --search --fields CompanyCode,Supplier
+```
 
 `@cap-js/mcp` ne publie que les actions **non liées**, celles déclarées directement dans le service. Une action liée à une entité (`entity X … actions { … }`, comme celles de `add action`) reste invisible pour l'agent.
 

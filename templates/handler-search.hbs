@@ -1,0 +1,11 @@
+    this.on('{{action}}', async function {{action}}Handler(request) {
+      try {
+        return await {{classCamel}}Service.{{action}}({
+{{#each paramNames}}
+          {{this}}: request.data.{{this}}{{#unless @last}},{{/unless}}
+{{/each}}
+        })
+      } catch (error) {
+        return CapErrorAdapter.reject(request, error)
+      }
+    })

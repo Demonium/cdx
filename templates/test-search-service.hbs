@@ -1,0 +1,9 @@
+  it('action {{action}} : transmet les seuls critères renseignés', async () => {
+    const { repository, service } = build()
+    repository.findBy = async (criteria) => [criteria]
+
+    const found = await service.{{action}}({ {{firstParam}}: 'x', ignored: undefined })
+
+    expect(found).toEqual([{ {{firstParam}}: 'x' }])
+    await expect(service.{{action}}({})).rejects.toBeInstanceOf(BusinessError)
+  })

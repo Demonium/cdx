@@ -6,6 +6,9 @@ const own = require('../../package.json')
 const IMPORT_KEY = '#cds-models/*'
 const IMPORT_TARGET = './@cds-models/*/index.js'
 const GITIGNORE_ENTRY = '@cds-models'
+const CDS_START = 'cds-serve'
+// tsx résout les imports `./x.js` vers les fichiers `.ts`, ce que Node ne fait pas seul
+const TS_START = 'node --import tsx node_modules/@sap/cds/bin/serve.js'
 
 /** Versions alignées sur celles testées par cdx (source unique : son package.json). */
 function devDependencies() {
@@ -34,10 +37,9 @@ function defaultTsconfig() {
       sourceMap: true,
       allowJs: true,
       // TypeScript 6+ ne charge plus @types/* automatiquement
-      types: ['node'],
+      // cds-types déclare lui-même `@sap/cds` : un mapping `paths` serait suivi au démarrage
+      types: ['node', '@cap-js/cds-types'],
       paths: {
-        // fichier (pas dossier) : un dossier ne se résout pas via `paths` en ESM + NodeNext
-        '@sap/cds': ['./node_modules/@cap-js/cds-types/dist/cds-types.d.ts'],
         [IMPORT_KEY]: ['./@cds-models/*']
       }
     },
@@ -62,6 +64,8 @@ function planPackage(root) {
     devDependencies: sortedByKey({ ...devDependencies(), ...pkg.devDependencies }),
     imports: { [IMPORT_KEY]: IMPORT_TARGET, ...pkg.imports }
   }
+  // seul le script par défaut de CAP est remplacé : un `start` personnalisé est conservé
+  if (pkg.scripts?.start === CDS_START) next.scripts = { ...pkg.scripts, start: TS_START }
   const after = JSON.stringify(next, null, indent) + (before.endsWith('\n') ? '\n' : '')
   return { path: 'package.json', before, after }
 }

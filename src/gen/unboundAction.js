@@ -18,14 +18,19 @@ function cdsTypeOf(element) {
   return type
 }
 
-/** Clé unique (hors associations) d'une entité de service : devient le paramètre obligatoire. */
-function singleKey(entityName, definition) {
-  const keys = Object.entries(definition.elements ?? {}).filter(
+/** Clés (hors associations) d'une entité. */
+const keysOf = (definition) =>
+  Object.entries(definition.elements ?? {}).filter(
     ([, element]) => element.key && element.type !== 'cds.Association'
   )
+
+/** Clé unique d'une entité de service : devient le paramètre obligatoire. */
+function singleKey(entityName, definition) {
+  const keys = keysOf(definition)
   if (keys.length !== 1) {
     throw new CliError(
-      `${entityName} a ${keys.length} clés : une capacité MCP exige une clé unique (ex. cuid).`
+      `${entityName} a ${keys.length} clés : une action sur une ligne exige une clé unique ; ` +
+        'pour rechercher par colonnes, ajoute --search.'
     )
   }
   const [name, element] = keys[0]
@@ -37,8 +42,8 @@ const COMPUTED_ANNOTATIONS = ['@cds.on.insert', '@cds.on.update', '@Core.Compute
 
 const baseType = (element) => element.type?.replace(/^cds\./, '')
 
-const isEligibleColumn = (element) =>
-  !element.key &&
+const isEligibleColumn = (element, withKeys) =>
+  (withKeys || !element.key) &&
   !element.virtual &&
   !element.target &&
   element.type?.startsWith('cds.') &&
@@ -49,25 +54,26 @@ const isEligibleColumn = (element) =>
  * Colonnes de l'entité utilisables comme paramètres d'entrée (types et contraintes du schéma) :
  * ni la clé (déjà premier paramètre), ni associations, ni colonnes gérées par CAP.
  */
-function eligibleColumns(definition) {
+function eligibleColumns(definition, { withKeys = false } = {}) {
   return Object.entries(definition.elements ?? {})
-    .filter(([, element]) => isEligibleColumn(element))
+    .filter(([, element]) => isEligibleColumn(element, withKeys))
     .map(([name, element]) => ({
       name,
       type: baseType(element),
       length: element.length,
       precision: element.precision,
       scale: element.scale,
-      notNull: element.notNull === true,
+      // critère de recherche : toujours facultatif
+      notNull: !withKeys && element.notNull === true,
       cds: cdsTypeOf(element)
     }))
 }
 
 /** Résout `--fields a,b` en colonnes, avec un message qui liste les colonnes disponibles. */
-function pickColumns(entityName, definition, names) {
-  const columns = eligibleColumns(definition)
+function pickColumns(entityName, definition, names, options = {}) {
+  const columns = eligibleColumns(definition, options)
   return names.map((name) => {
-    if (definition.elements?.[name]?.key) {
+    if (!options.withKeys && definition.elements?.[name]?.key) {
       throw new CliError(
         `${name} est la clé de ${entityName} : elle est déjà le premier paramètre.`
       )
@@ -89,7 +95,8 @@ const paramDeclaration = (param) =>
 
 /** Déclaration CDS de l'action non liée (description = description de l'outil MCP). */
 function declaration({ action, description, key, params: inputs = [], returns }) {
-  const params = [`${key.name} : ${key.type} not null`, ...inputs.map(paramDeclaration)].join(', ')
+  const first = key ? [`${key.name} : ${key.type} not null`] : []
+  const params = [...first, ...inputs.map(paramDeclaration)].join(', ')
   const lines = description ? [`  @description: ${cdsString(description)}`] : []
   lines.push(`  action ${action}(${params})${returns ? ` returns ${returns}` : ''};`)
   return lines.join('\n')
@@ -110,13 +117,20 @@ const hasUnboundHandler = (content, action) =>
   new RegExp(String.raw`this\.on\(\s*'${escapeRe(action)}'\s*,\s*async\b`).test(content)
 
 /** Handler non lié : la clé arrive dans request.data (et non request.params). */
-function addHandlerUnboundAction(content, meta, info, adapterImport) {
+function addHandlerUnboundAction(
+  content,
+  meta,
+  info,
+  adapterImport,
+  template = 'handler-unbound-action'
+) {
   const next = withHandlerServices(content, meta, adapterImport)
   if (hasUnboundHandler(next, info.action)) return next
-  return insertAtMarker(next, 'handlers', render('handler-unbound-action', info)).content
+  return insertAtMarker(next, 'handlers', render(template, info)).content
 }
 
 module.exports = {
+  keysOf,
   singleKey,
   eligibleColumns,
   pickColumns,

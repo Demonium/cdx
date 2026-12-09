@@ -32,8 +32,10 @@ describe('cdx add typescript', () => {
     expect(tsconfig.compilerOptions).toMatchObject({
       strict: true,
       allowJs: true,
-      module: 'NodeNext'
+      module: 'NodeNext',
+      types: ['node', '@cap-js/cds-types']
     })
+    expect(tsconfig.compilerOptions.paths).not.toHaveProperty(['@sap/cds'])
     expect(read(root, '.gitignore')).toContain('@cds-models')
   })
 
@@ -45,6 +47,16 @@ describe('cdx add typescript', () => {
     expect(status).toBe(0)
     expect(stdout).toContain('aucun changement')
     expect(files.map((file) => read(root, file))).toEqual(snapshot)
+  })
+
+  it.each([
+    ['cds-serve', 'node --import tsx node_modules/@sap/cds/bin/serve.js'],
+    ['node custom.js', 'node custom.js']
+  ])('script start « %s » → « %s »', async (before, after) => {
+    write(root, 'package.json', JSON.stringify({ name: 'p', scripts: { start: before } }))
+    write(root, 'srv/index.cds', '')
+    await runCli(root, ['add', 'typescript'])
+    expect(JSON.parse(read(root, 'package.json')).scripts.start).toBe(after)
   })
 
   it('conserve un tsconfig existant', async () => {
