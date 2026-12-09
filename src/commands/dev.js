@@ -176,7 +176,7 @@ async function startProxy(live, ctx, port) {
 }
 
 /**
- * `cdx dev` : proxy OData local (préfixe /<SYSTEME> pour chaque système SAP enregistré) puis
+ * `cdx run` : proxy OData local (préfixe /<SYSTEME> pour chaque système SAP enregistré) puis
  * `cds watch`, dont les services importés sont redirigés vers le proxy. Ajout d'un système ou
  * d'un service en cours d'exécution : routes rechargées à chaud, cds watch relancé au besoin.
  */
@@ -203,7 +203,7 @@ async function runDev(ctx, deps = {}) {
     await shutdown()
     throw error
   }
-  ctx.out.title('cdx dev')
+  ctx.out.title('cdx run')
   ctx.out.info(`  proxy OData : ${live.proxyUrl}/<SYSTEME>/sap/opu/odata…`)
   describe(ctx, live.state)
   try {

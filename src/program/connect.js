@@ -1,6 +1,7 @@
 /** Domaine « connexions » : schéma de la base (db) et services OData (systèmes SAP, cds import). */
 const { createContext } = require('../context')
 const { runConnectAdd, runConnectList, runConnectImport } = require('../commands/connect')
+const { runDev, DEFAULT_PROXY_PORT } = require('../commands/dev')
 const { registerConnectDb } = require('./model')
 const { writeOptions, wrap } = require('./options')
 
@@ -45,4 +46,16 @@ function registerConnect(program) {
     .action(wrap((opts, [system]) => runConnectImport(createContext(opts), system)))
 }
 
-module.exports = { registerConnect }
+/** `cdx run` : cds watch + proxy OData vers les systèmes SAP, rechargé à chaud. */
+function registerRun(program) {
+  program
+    .command('run')
+    .description('lance cds watch et un proxy OData local vers les systèmes SAP (rechargé à chaud)')
+    .option('--proxy-port <port>', 'port du proxy OData (127.0.0.1)', String(DEFAULT_PROXY_PORT))
+    .option('--port <port>', 'port de cds watch (défaut : celui de cds, 4004)')
+    .option('--interactive', 'force la saisie des mots de passe manquants')
+    .option('--yes', 'mode non interactif (mot de passe manquant : appels en 502)')
+    .action(wrap((opts) => runDev(createContext(opts))))
+}
+
+module.exports = { registerConnect, registerRun }

@@ -21,6 +21,7 @@ function buildProgram() {
   layers.registerGenerators(add, layers.CDS_NAMES)
   project.registerAddTypescript(add)
   connect.registerConnect(program)
+  connect.registerRun(program)
   layers.registerGenerators(
     program
       .command('generate', { hidden: true })
