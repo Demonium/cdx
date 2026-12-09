@@ -145,14 +145,14 @@ async function chooseImportedService(ctx, services) {
 }
 
 /**
- * Entité issue d'un service OData importé : même chaîne que `connect import` (entité distante,
+ * Entité issue d'un service OData importé : même chaîne que `connect odata` (entité distante,
  * classes de domaine / repository / service, exposition dans le service consommateur).
  * Retourne null : le code est déjà généré, la commande ne doit pas le refaire.
  */
 async function runFromOData(ctx, rawName) {
   const services = importedServices(ctx.root)
   if (services.length === 0) {
-    throw new CliError('Aucun service OData importé : lance d’abord "cdx connect import".')
+    throw new CliError('Aucun service OData importé : lance d’abord "cdx connect odata".')
   }
   const service = await chooseImportedService(ctx, services)
   // l'entité demandée est celle exposée ; --entities (ou la liste interactive) reste prioritaire

@@ -5,7 +5,7 @@ const { createProject, removeProject, runCli, read, write, exists } = require('.
 const SCHEMA = 'db/schema.cds'
 const NAMESPACE = 'training.catalog'
 
-/** Service OData déjà importé : cds.requires + modèle CDS sur disque (comme après connect import). */
+/** Service OData déjà importé : cds.requires + modèle CDS sur disque (comme après connect odata). */
 function addImportedService(root) {
   const pkg = JSON.parse(read(root, 'package.json'))
   pkg.cds = {

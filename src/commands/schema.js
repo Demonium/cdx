@@ -160,7 +160,7 @@ async function execute(ctx, name) {
 }
 
 /**
- * `cdx add schema [nom]` : crée (ou complète sans jamais l'écraser) un schéma CDS sous
+ * `cdx connect db [nom]` : crée (ou complète sans jamais l'écraser) un schéma CDS sous
  * `db/`, branche l'index si besoin, valide par compilation et enregistre le schéma au manifeste.
  * Avec `--json`, seul un JSON stable est écrit sur la sortie standard.
  */

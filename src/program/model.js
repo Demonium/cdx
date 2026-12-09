@@ -8,12 +8,12 @@ const { runWatch } = require('../commands/watch')
 const { syncEnvironment } = require('../env/mta/sync')
 const { writeOptions, wrap } = require('./options')
 
-/** `add schema` : crée (ou complète sans jamais l'écraser) un schéma CDS sous db/. */
-function registerAddSchema(add) {
-  add
-    .command('schema [name]')
+/** `connect db` : crée (ou complète sans jamais l'écraser) le schéma CDS de la base sous db/. */
+function registerConnectDb(connect) {
+  connect
+    .command('db [name]')
     .description(
-      'crée un schéma CDS sous db/ (jamais d’écrasement), branche l’index et valide par compilation'
+      'déclare le schéma CDS de la base sous db/ (jamais d’écrasement), branche l’index et valide par compilation'
     )
     .option('--file <path>', 'fichier cible sous db/ (défaut : db/<nom>.cds, sinon db/schema.cds)')
     .option('--namespace <name>', 'namespace CDS du schéma (sinon choix interactif, ou aucun)')
@@ -102,4 +102,4 @@ function registerWatch(program) {
     )
 }
 
-module.exports = { registerAddSchema, registerEntity, registerSync, registerWatch }
+module.exports = { registerConnectDb, registerEntity, registerSync, registerWatch }

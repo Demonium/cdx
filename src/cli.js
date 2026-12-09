@@ -1,7 +1,7 @@
 const { Command } = require('commander')
 const pkg = require('../package.json')
 const project = require('./program/project')
-const model = require('./program/model')
+const connect = require('./program/connect')
 const layers = require('./program/layers')
 
 /**
@@ -19,8 +19,8 @@ function buildProgram() {
     .command('add')
     .description('ajoute une brique à un projet CAP : entity, domain, repository, service…')
   layers.registerGenerators(add, layers.CDS_NAMES)
-  model.registerAddSchema(add)
   project.registerAddTypescript(add)
+  connect.registerConnect(program)
   layers.registerGenerators(
     program
       .command('generate', { hidden: true })

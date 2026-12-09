@@ -16,7 +16,7 @@ describe('arborescence des commandes (style cds)', () => {
 
   it('expose `add` avec les briques CAP', () => {
     expect(subcommands(add)).toEqual(
-      expect.arrayContaining(['entity', 'service', 'handler', 'feature', 'schema'])
+      expect.arrayContaining(['entity', 'service', 'handler', 'feature'])
     )
     for (const removed of ['action', 'crud', 'web', 'env']) {
       expect(subcommands(add)).not.toContain(removed)

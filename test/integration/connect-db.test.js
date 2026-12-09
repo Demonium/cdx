@@ -44,7 +44,7 @@ const manifest = (root) => JSON.parse(read(root, '.cdx/manifest.json'))
 const SCHEMA = (ns, entity = '') =>
   `namespace ${ns};\n${entity ? `\nentity ${entity} { key ID : UUID; }\n` : ''}`
 
-describe('add schema', () => {
+describe('connect db', () => {
   let root
   beforeEach(() => {
     root = createProject('schema')
@@ -52,7 +52,7 @@ describe('add schema', () => {
   })
   afterEach(() => removeProject(root))
 
-  const add = (...args) => runCli(root, ['add', 'schema', ...args])
+  const add = (...args) => runCli(root, ['connect', 'db', ...args])
 
   it('crée db/schema.cds (test 1) et l’enregistre au manifeste (test 23)', async () => {
     expect((await add('--namespace', NS)).status).toBe(0)
@@ -192,7 +192,7 @@ describe('add schema', () => {
   })
 
   it('produit une sortie --json stable et exclusive (test 14)', async () => {
-    const first = await runCli(root, ['add', 'schema', 'orders', '--namespace', NS, '--json'])
+    const first = await runCli(root, ['connect', 'db', 'orders', '--namespace', NS, '--json'])
     const result = JSON.parse(first.stdout)
     expect(Object.keys(result)).toEqual([
       'schemaFile',
@@ -206,14 +206,14 @@ describe('add schema', () => {
     expect(result).toMatchObject({ schemaFile: 'db/orders.cds', compiled: true, dryRun: false })
     const other = createProject('schema-json')
     fs.rmSync(path.join(other, 'db/schema.cds'))
-    const again = await runCli(other, ['add', 'schema', 'orders', '--namespace', NS, '--json'])
+    const again = await runCli(other, ['connect', 'db', 'orders', '--namespace', NS, '--json'])
     removeProject(other)
     expect(again.stdout).toBe(first.stdout)
   })
 
   it('renvoie une erreur JSON exploitable avec un code de sortie non nul', async () => {
     write(root, 'db/orders.cds', SCHEMA('a.b'))
-    const args = ['add', 'schema', 'orders', '--namespace', 'c.d', '--json']
+    const args = ['connect', 'db', 'orders', '--namespace', 'c.d', '--json']
     const { status, stdout } = await runCli(root, args)
     expect(status).not.toBe(0)
     expect(JSON.parse(stdout).error).toContain('NAMESPACE_CONFLICT')
@@ -222,7 +222,7 @@ describe('add schema', () => {
   it('refuse un dossier qui n’est pas un projet CAP (test 15)', async () => {
     const plain = fs.mkdtempSync(path.join(os.tmpdir(), 'not-cap-'))
     write(plain, 'package.json', '{"name":"x"}')
-    const { status } = await runCli(plain, ['add', 'schema', 'orders'])
+    const { status } = await runCli(plain, ['connect', 'db', 'orders'])
     expect(status).not.toBe(0)
     expect(exists(plain, 'db')).toBe(false)
     fs.rmSync(plain, { recursive: true, force: true })
@@ -302,11 +302,11 @@ describe('add schema', () => {
   })
 })
 
-describe('aide de add schema', () => {
-  it('affiche l’aide complète de add schema', () => {
+describe('aide de connect db', () => {
+  it('affiche l’aide complète de connect db', () => {
     const { buildProgram } = require('../../src/cli')
-    const add = buildProgram().commands.find((c) => c.name() === 'add')
-    const help = add.commands.find((c) => c.name() === 'schema').helpInformation()
+    const add = buildProgram().commands.find((c) => c.name() === 'connect')
+    const help = add.commands.find((c) => c.name() === 'db').helpInformation()
     const options = ['--file', '--namespace', '--with-common-aspects', '--index']
     options.concat(['--no-update-index', '--force', '--dry-run', '--json'])
     for (const option of options.concat(['--no-update-index', '--force', '--dry-run', '--json'])) {

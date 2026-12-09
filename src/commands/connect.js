@@ -187,7 +187,7 @@ async function addConsumer(ctx, svc, entry) {
 }
 
 /**
- * `cdx connect import [SYSTEME]` : liste les services OData (catalogues V2 et V4), fait choisir
+ * `cdx connect odata [SYSTEME]` : liste les services OData (catalogues V2 et V4), fait choisir
  * le service, télécharge son $metadata puis lance `cds import`.
  */
 async function runConnectImport(ctx, rawName) {
@@ -200,7 +200,7 @@ async function runConnectImport(ctx, rawName) {
   const services = await listServices(name, system, password, { versions, warn })
   if (services.length === 0) throw new CliError(`Aucun service OData publié sur ${name}.`)
   const svc = await chooseService(ctx, name, services)
-  ctx.out.title(`cdx connect import ${name}`)
+  ctx.out.title(`cdx connect odata ${name}`)
   ctx.out.info(`  ${svc.id} [${svc.version}] ${svc.description}`)
   ctx.out.info(`  cds ${importArgs(`${svc.id}.edmx`, ctx.opts.as).join(' ')}`)
   if (ctx.writer.dryRun) return ctx.out.warn('Mode --dry-run : ni téléchargement ni cds import.')
