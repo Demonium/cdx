@@ -16,8 +16,11 @@ describe('arborescence des commandes (style cds)', () => {
 
   it('expose `add` avec les briques CAP', () => {
     expect(subcommands(add)).toEqual(
-      expect.arrayContaining(['entity', 'service', 'handler', 'action', 'crud', 'web', 'env'])
+      expect.arrayContaining(['entity', 'service', 'handler', 'feature', 'schema'])
     )
+    for (const removed of ['action', 'crud', 'web', 'env']) {
+      expect(subcommands(add)).not.toContain(removed)
+    }
   })
 
   it('désigne le service CAP par `add service` et la couche applicative explicitement', () => {
@@ -31,10 +34,11 @@ describe('arborescence des commandes (style cds)', () => {
     expect(subcommands(generate)).toContain('cds-service')
   })
 
-  it('expose watch, sync, adopt, doctor au premier niveau', () => {
-    expect(subcommands(program)).toEqual(
-      expect.arrayContaining(['init', 'adopt', 'add', 'watch', 'sync', 'doctor'])
-    )
+  it('n’expose que init et add au premier niveau (generate est caché)', () => {
+    expect(subcommands(program)).toEqual(expect.arrayContaining(['init', 'add']))
+    for (const removed of ['adopt', 'watch', 'sync', 'doctor']) {
+      expect(subcommands(program)).not.toContain(removed)
+    }
   })
 })
 

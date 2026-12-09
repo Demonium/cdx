@@ -105,35 +105,12 @@ describe('génération TypeScript', () => {
     expect(test).not.toMatch(/\bexpect\(/)
   })
 
-  it('complète actions et CRUD en TypeScript (insertions aux marqueurs)', async () => {
-    const root = make('ts-actions')
-    await runCli(root, ADD_FEATURE)
-    const action = ['add', 'action', 'archive', '--service', 'CatalogService']
-    action.push('--entity', 'Products', '--params', 'reason:String(100)', '--yes')
-    expect((await runCli(root, action)).status).toBe(0)
-    const crud = ['add', 'crud', '--service', 'CatalogService', '--entity', 'Products']
-    expect((await runCli(root, [...crud, '--override', '--yes'])).status).toBe(0)
-    expect(read(root, 'src/domain/Product.ts')).toContain('archive(_reason: unknown): void')
-    expect(read(root, 'src/services/ProductService.ts')).toContain(
-      'async createProduct(data: object): Promise<Product>'
-    )
-    expect(read(root, 'srv/catalog/catalog-service.ts')).toContain('(request: Request)')
-  })
-
-  it('est idempotent et reste synchronisé', async () => {
+  it('est idempotent', async () => {
     const root = make('ts-idem')
     await runCli(root, ADD_FEATURE)
     const before = hashTree(root)
     expect((await runCli(root, ADD_FEATURE)).status).toBe(0)
     expect(hashTree(root)).toEqual(before)
-    expect((await runCli(root, ['sync', 'all', '--check'])).status).toBe(0)
-  })
-
-  it('est vu comme TypeScript par analyze', async () => {
-    const root = make('ts-analyze')
-    await runCli(root, ADD_FEATURE)
-    const { stdout } = await runCli(root, ['analyze', '--json'])
-    expect(JSON.parse(stdout).language).toBe('typescript')
   })
 })
 

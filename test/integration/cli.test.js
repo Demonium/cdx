@@ -133,18 +133,8 @@ describe('cdx generate feature', () => {
     expect(result.status).toBe(0)
   })
 
-  it('sync all --check confirme la synchronisation', async () => {
-    expect((await runCli(root, ['sync', 'all', '--check'])).status).toBe(0)
-  })
-
   it('refuse un nom malveillant', async () => {
     expect((await runCli(root, ['generate', 'feature', '../evil'])).status).not.toBe(0)
-  })
-
-  it('doctor valide le projet généré', async () => {
-    const result = await runCli(root, ['doctor'])
-    expect(result.status).toBe(0)
-    expect(result.stdout).toContain('Modèle CDS compilable')
   })
 })
 

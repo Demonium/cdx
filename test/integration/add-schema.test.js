@@ -4,7 +4,6 @@ const path = require('node:path')
 const { createContext } = require('../../src/context')
 const { runAddSchema } = require('../../src/commands/schema')
 const { compileCds } = require('../../src/core/cdsRunner')
-const { checkSchemas } = require('../../src/schema/inspect')
 const {
   createProject,
   removeProject,
@@ -42,7 +41,6 @@ class ScriptedPrompter {
 
 const NS = 'com.acme.orders'
 const manifest = (root) => JSON.parse(read(root, '.cdx/manifest.json'))
-const runJson = async (root, args) => JSON.parse((await runCli(root, [...args, '--json'])).stdout)
 const SCHEMA = (ns, entity = '') =>
   `namespace ${ns};\n${entity ? `\nentity ${entity} { key ID : UUID; }\n` : ''}`
 
@@ -279,7 +277,6 @@ describe('add schema', () => {
         .filter((file) => !file.startsWith('.cdx') && file !== 'db/orders.cds')
         .forEach((file) => expect(after[file]).toBe(before[file]))
       expect(compileCds(root)).toMatchObject({ ok: true })
-      expect((await runJson(root, ['analyze'])).runtime).toBe(runtime)
     })
   })
 
@@ -301,40 +298,11 @@ describe('add schema', () => {
     ]
     expect((await runCli(root, entity)).status).toBe(0)
     expect(read(root, 'db/orders.cds')).toContain('entity Orders')
-    expect((await runCli(root, ['add', 'from-entity', `${NS}.Orders`, '--yes'])).status).toBe(0)
-    expect(exists(root, 'src/domain/Order.js')).toBe(true)
     expect(manifest(root).schemas['db/orders.cds'].status).toBe('managed')
   })
 })
 
-describe('analyze et doctor', () => {
-  let root
-  beforeEach(() => {
-    root = createProject('schema-analyze')
-  })
-  afterEach(() => removeProject(root))
-
-  it('analyze liste schémas, namespaces, statut et accessibilité', async () => {
-    await runCli(root, ['add', 'schema', 'orders', '--namespace', NS])
-    const report = await runJson(root, ['analyze'])
-    expect(report.namespaces).toEqual([NS, 'training.catalog'])
-    const orders = report.schemas.find((s) => s.file === 'db/orders.cds')
-    expect(orders).toMatchObject({ status: 'managed', reachable: 'implicit', entities: [] })
-    expect(report.schemas.find((s) => s.file === 'db/schema.cds').status).toBe('custom')
-  })
-
-  it('doctor détecte un schéma disparu ou un fichier non chargé', async () => {
-    await runCli(root, ['add', 'schema', 'orders', '--namespace', NS])
-    expect((await checkSchemas(root)).every((check) => check.ok)).toBe(true)
-    fs.rmSync(path.join(root, 'db/orders.cds'))
-    const gone = (await checkSchemas(root)).filter((c) => !c.ok)
-    expect(gone[0].label).toMatch(/absent de db/)
-    write(root, 'db/index.cds', "using from './schema';\n")
-    write(root, 'db/hidden.cds', 'namespace hidden;\n')
-    const orphans = (await checkSchemas(root)).filter((c) => !c.ok).map((c) => c.label)
-    expect(orphans.join('\n')).toMatch(/hidden\.cds n'est référencé par aucun index/)
-  })
-
+describe('aide de add schema', () => {
   it('affiche l’aide complète de add schema', () => {
     const { buildProgram } = require('../../src/cli')
     const add = buildProgram().commands.find((c) => c.name() === 'add')

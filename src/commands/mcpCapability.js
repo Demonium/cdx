@@ -93,10 +93,14 @@ function isSearch(ctx, entityName, definition) {
 /** Critères = colonnes de l'entité (clés comprises) ; le résultat est une liste de cette entité. */
 async function planSearch(ctx, entity, definition) {
   if (ctx.opts.params) {
-    throw new CliError('Recherche : --params est refusé, les critères sont des colonnes (--fields).')
+    throw new CliError(
+      'Recherche : --params est refusé, les critères sont des colonnes (--fields).'
+    )
   }
   if (ctx.opts.returns && !['entity', entity.name].includes(ctx.opts.returns)) {
-    throw new CliError(`Recherche : le résultat est une liste de ${entity.name} (pas de --returns).`)
+    throw new CliError(
+      `Recherche : le résultat est une liste de ${entity.name} (pas de --returns).`
+    )
   }
   const params = await chooseColumns(ctx, entity.name, definition, { withKeys: true })
   if (params.length === 0) {

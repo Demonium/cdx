@@ -44,12 +44,11 @@ describe('generate entity --without-schema', () => {
     expect(dbSchemas()).toEqual(dbBefore)
   })
 
-  it('génère les classes et reste synchronisé', async () => {
+  it('génère les classes', async () => {
     expect((await runCli(root, ARGS)).status).toBe(0)
     expect(exists(root, 'src/domain/Hey.js')).toBe(true)
     expect(exists(root, 'src/services/HeyService.js')).toBe(true)
     expect(read(root, 'srv/heys/heys-service.js')).toContain('HeysService')
-    expect((await runCli(root, ['sync', 'all', '--check'])).status).toBe(0)
   })
 
   it('refuse --schema en même temps', async () => {
